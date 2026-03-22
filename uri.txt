@@ -1,0 +1,1 @@
+mongodb://shubhamkrbxr22_db_user:shubham%402005@ac-pnn0zwd-shard-00-00.gpimmkn.mongodb.net:27017,ac-pnn0zwd-shard-00-01.gpimmkn.mongodb.net:27017,ac-pnn0zwd-shard-00-02.gpimmkn.mongodb.net:27017/urlshortener?ssl=true&replicaSet=atlas-ckzg85-shard-0&authSource=admin&retryWrites=true&w=majority&appName=Cluster0

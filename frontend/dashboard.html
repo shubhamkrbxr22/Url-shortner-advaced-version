@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Short.ly</title>
+  <meta name="description" content="Manage your links, view analytics, and generate QR codes from your Short.ly dashboard.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">⚡</span>
+      <span>Short.ly</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active" onclick="showSection('links')">
+        <span>🔗</span><span>My Links</span>
+      </a>
+      <a href="#" class="sidebar-link" onclick="showSection('bulk')">
+        <span>📁</span><span>Bulk Shorten</span>
+      </a>
+      <a href="/" class="sidebar-link">
+        <span>🏠</span><span>Home</span>
+      </a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar"></div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarUserName">Loading...</div>
+        <div class="user-plan" id="sidebarUserPlan">Free Plan</div>
+      </div>
+      <button class="btn-icon-sm" onclick="logout()" title="Logout">↩</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="dashboard-main">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()" id="hamburger">☰</button>
+      <div class="topbar-title" id="topbarTitle">My Links</div>
+      <button class="btn btn-primary" onclick="openShortenModal()">+ Shorten URL</button>
+    </header>
+
+    <!-- ===== LINKS SECTION ===== -->
+    <section id="linksSection" class="dashboard-section">
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-icon">🔗</div>
+          <div>
+            <div class="stat-card-num" id="totalLinks">—</div>
+            <div class="stat-card-label">Total Links</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">👆</div>
+          <div>
+            <div class="stat-card-num" id="totalClicks">—</div>
+            <div class="stat-card-label">Total Clicks</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">🌍</div>
+          <div>
+            <div class="stat-card-num" id="uniqueClicks">—</div>
+            <div class="stat-card-label">Unique Clicks</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">⏱️</div>
+          <div>
+            <div class="stat-card-num" id="activeLinks">—</div>
+            <div class="stat-card-label">Active Links</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="table-toolbar">
+        <div class="search-wrap">
+          <span>🔍</span>
+          <input type="text" id="searchLinks" placeholder="Search links..." oninput="searchLinks(this.value)">
+        </div>
+        <select id="sortLinks" onchange="loadLinks()" class="sort-select">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="clicks">Most Clicks</option>
+        </select>
+      </div>
+
+      <!-- Links Table -->
+      <div class="links-container" id="linksContainer">
+        <div class="skeleton-loader">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination"></div>
+    </section>
+
+    <!-- ===== BULK SECTION ===== -->
+    <section id="bulkSection" class="dashboard-section hidden">
+      <div class="section-card">
+        <h2 class="card-title">Bulk URL Shortener</h2>
+        <p class="card-sub">Upload a CSV file with a <code>url</code> column or paste URLs below (one per line)</p>
+
+        <div class="bulk-tabs">
+          <button class="bulk-tab active" onclick="switchBulkTab('file')">📁 Upload CSV</button>
+          <button class="bulk-tab" onclick="switchBulkTab('text')">✏️ Paste URLs</button>
+        </div>
+
+        <div id="bulkFileTab">
+          <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('csvFile').click()">
+            <div class="drop-icon">📄</div>
+            <p>Drag & drop CSV here or <u>click to browse</u></p>
+            <p class="drop-hint">Max 100 URLs, 2MB. CSV must have a 'url' column.</p>
+            <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="handleCsvFile(this)">
+          </div>
+          <div id="csvFileName" class="csv-filename"></div>
+        </div>
+
+        <div id="bulkTextTab" class="hidden">
+          <textarea id="bulkUrls" class="bulk-textarea" rows="10" placeholder="https://verylongurl1.com/path&#10;https://verylongurl2.com/path&#10;https://verylongurl3.com/path"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="processBulk()">⚡ Shorten All</button>
+
+        <div id="bulkResults" class="bulk-results hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== SHORTEN MODAL ===== -->
+  <div id="shortenModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeShortenModal()"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Shorten a URL</h3>
+        <button onclick="closeShortenModal()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="submitShorten(event)" class="modal-form">
+          <div class="field-group">
+            <label>Long URL *</label>
+            <input type="url" id="modalUrl" placeholder="https://your-very-long-url.com/path" required>
+          </div>
+          <div class="field-group">
+            <label>Custom Alias <span class="optional">(optional)</span></label>
+            <div class="alias-input-wrap">
+              <span class="alias-prefix">short.ly/</span>
+              <input type="text" id="modalAlias" placeholder="my-brand" maxlength="30">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field-group">
+              <label>Expires On <span class="optional">(optional)</span></label>
+              <input type="date" id="modalExpiry">
+            </div>
+            <div class="field-group">
+              <label>Password <span class="optional">(optional)</span></label>
+              <input type="password" id="modalPassword" placeholder="Protect this link">
+            </div>
+          </div>
+          <div id="modalError" class="form-error hidden"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeShortenModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="modalSubmit">Shorten</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ANALYTICS MODAL ===== -->
+  <div id="analyticsModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeAnalytics()"></div>
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>📊 Analytics — <span id="analyticsCode"></span></h3>
+        <button onclick="closeAnalytics()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body analytics-body" id="analyticsBody">
+        <div class="analytics-loading">
+          <div class="spinner"></div>
+          <p>Loading analytics...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QR MODAL ===== -->
+  <div id="qrModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeQR()"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📱 QR Code</h3>
+        <button onclick="closeQR()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body qr-body">
+        <div id="qrContainer" class="qr-container"></div>
+        <p id="qrUrl" class="qr-url"></p>
+        <button class="btn btn-primary" onclick="downloadQR()">⬇️ Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

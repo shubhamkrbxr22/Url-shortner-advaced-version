@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Short.ly — Fast, Smart URL Shortener</title>
+  <meta name="description" content="Short.ly: The production-ready URL shortener with analytics, custom aliases, QR codes, and more. Shorten smarter.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">⚡</span>
+        <span>Short.ly</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#pricing" class="nav-link">Pricing</a>
+        <a href="/dashboard.html" class="nav-link" id="navDashboardLink" style="display:none">Dashboard</a>
+        <a href="/auth.html" class="btn btn-outline" id="navLoginBtn">Sign In</a>
+        <a href="/dashboard.html" class="btn btn-primary" id="navDashboardBtn" style="display:none">Dashboard</a>
+        <button class="btn btn-ghost" id="navLogoutBtn" style="display:none">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span>Now with AI-powered analytics</span>
+      </div>
+      <h1 class="hero-title">
+        Shorten, Share &
+        <span class="gradient-text">Track Everything</span>
+      </h1>
+      <p class="hero-subtitle">
+        Transform long URLs into powerful short links with analytics, custom aliases, QR codes, and advanced security.
+      </p>
+
+      <!-- SHORTENER WIDGET -->
+      <div class="shortener-card" id="shortenerCard">
+        <div class="shortener-input-row">
+          <div class="input-wrapper">
+            <span class="input-icon">🔗</span>
+            <input type="url" id="urlInput" placeholder="Paste your long URL here (https://...)" class="url-input" autocomplete="off">
+          </div>
+          <button id="shortenBtn" class="btn btn-primary btn-lg" onclick="shortenURL()">
+            <span class="btn-text">Shorten</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Advanced Options (collapsible) -->
+        <div class="advanced-toggle" onclick="toggleAdvanced()">
+          <span id="advToggleIcon">⚙️</span>
+          <span>Advanced options (alias, expiry, password)</span>
+          <span id="advChevron" class="chevron">›</span>
+        </div>
+        <div class="advanced-options" id="advancedOptions">
+          <div class="advanced-grid">
+            <div class="field-group">
+              <label>Custom Alias</label>
+              <div class="alias-input-wrap">
+                <span class="alias-prefix">short.ly/</span>
+                <input type="text" id="aliasInput" placeholder="my-brand" maxlength="30">
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Expires On</label>
+              <input type="date" id="expiryInput">
+            </div>
+            <div class="field-group">
+              <label>Password Protect</label>
+              <input type="password" id="passwordInput" placeholder="Set a password">
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Box -->
+        <div id="resultBox" class="result-box hidden">
+          <div class="result-left">
+            <span class="result-icon">✅</span>
+            <a id="shortUrlLink" href="#" target="_blank" class="short-url-text"></a>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-icon" onclick="copyURL()" title="Copy">📋 Copy</button>
+            <button class="btn btn-icon" onclick="showQR()" title="QR Code">📱 QR</button>
+          </div>
+        </div>
+
+        <!-- Error Box -->
+        <div id="errorBox" class="error-box hidden">
+          <span>⚠️</span>
+          <span id="errorMsg"></span>
+        </div>
+      </div>
+
+      <p class="hero-cta-note">
+        <a href="/auth.html" class="link-highlight">Sign up free</a> for analytics, custom aliases & higher limits
+      </p>
+    </div>
+
+    <!-- HERO STATS -->
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">10M+</span><span class="stat-label">Links Shortened</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">500K+</span><span class="stat-label">Active Users</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">99.9%</span><span class="stat-label">Uptime</span></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-tag">Features</span>
+        <h2 class="section-title">Everything You Need</h2>
+        <p class="section-sub">Production-ready features out of the box</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Lightning Fast</h3>
+          <p>Redis-cached redirects under 5ms. Built for millions of clicks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Real-time Analytics</h3>
+          <p>Track clicks, geo-location, devices, browsers, and referrers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Custom Aliases</h3>
+          <p>Brand your links. Use your own keywords for memorable URLs.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>QR Code Generation</h3>
+          <p>Instant QR codes for every link, downloadable in PNG.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Password Protection</h3>
+          <p>Secure sensitive links behind a password gate.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h3>Link Expiry</h3>
+          <p>Set expiration dates — links auto-disable when time's up.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📁</div>
+          <h3>Bulk Shortening</h3>
+          <p>Upload a CSV and shorten hundreds of URLs at once.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Rate Limiting</h3>
+          <p>Automatic abuse prevention. Your links stay safe.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QR MODAL -->
+  <div id="qrModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeQR()"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>QR Code</h3>
+        <button onclick="closeQR()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body qr-body">
+        <div id="qrContainer" class="qr-container">
+          <div class="spinner"></div>
+        </div>
+        <p id="qrUrl" class="qr-url"></p>
+        <button class="btn btn-primary" onclick="downloadQR()">⬇️ Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <span class="brand-icon">⚡</span>
+        <span>Short.ly</span>
+      </div>
+      <p class="footer-copy">© 2026 Short.ly — Built with ❤️ for the modern web</p>
+      <div class="footer-links">
+        <a href="/api/v1" class="footer-link">API</a>
+        <a href="/dashboard.html" class="footer-link">Dashboard</a>
+        <a href="/auth.html" class="footer-link">Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

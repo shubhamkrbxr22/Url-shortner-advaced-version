@@ -1,0 +1,8 @@
+node_modules/
+.env
+dist/
+*.log
+uploads/
+*.exe
+*.obj
+*.dll

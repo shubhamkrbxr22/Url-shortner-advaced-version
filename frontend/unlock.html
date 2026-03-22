@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protected Link — Short.ly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+  <div class="auth-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+  <div class="auth-container">
+    <div class="auth-card lock-card">
+      <div class="lock-icon">🔒</div>
+      <h1 class="auth-title">Protected Link</h1>
+      <p class="auth-sub">This link is password-protected. Enter the password to continue.</p>
+      <form onsubmit="unlockLink(event)" class="auth-form">
+        <div class="field-group">
+          <label for="unlockPw">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="unlockPw" placeholder="••••••••" required>
+            <button type="button" class="pw-toggle" onclick="togglePW('unlockPw')">👁️</button>
+          </div>
+        </div>
+        <div id="unlockError" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock →</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (!code) window.location.href = '/';
+
+    function togglePW(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    async function unlockLink(e) {
+      e.preventDefault();
+      const pw = document.getElementById('unlockPw').value;
+      const errEl = document.getElementById('unlockError');
+      errEl.classList.add('hidden');
+      try {
+        const res = await fetch(`/api/v1/urls/${code}/verify-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          window.location.href = data.data.longUrl;
+        } else {
+          errEl.textContent = data.message;
+          errEl.classList.remove('hidden');
+        }
+      } catch {
+        errEl.textContent = 'Network error. Please try again.';
+        errEl.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
